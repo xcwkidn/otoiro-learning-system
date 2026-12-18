@@ -1,0 +1,43 @@
+package com.otoiro.learning.utils;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import java.util.Date;
+import java.util.Map;
+
+public class JwtUtils {
+
+    // 默认密钥仅用于本地演示，部署时请通过 JWT_SECRET 环境变量覆盖
+    private static final String SECRET_KEY = System.getenv().getOrDefault(
+            "JWT_SECRET",
+            "Oo1YE7DwByJvGykn88SvQOYI7t6rWAYBwzPLb/FJ15c="
+    );
+    private static final long EXPIRATION_TIME = 12 * 60 * 60 * 1000; // 12小时
+
+    /**
+     * 生成JWT令牌
+     * @param claims 令牌中包含的信息
+     * @return 生成的JWT令牌字符串
+     */
+    public static String generateToken(Map<String, Object> claims) {
+        return Jwts.builder()
+                .signWith(SignatureAlgorithm.HS256, SECRET_KEY)
+                .addClaims(claims)
+                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
+                .compact();
+    }
+
+    /**
+     * 解析JWT令牌
+     * @param token 要解析的JWT令牌字符串
+     * @return 包含令牌信息的Claims对象
+     * @throws Exception 如果令牌无效或已过期，则抛出异常
+     */
+    public static Claims parseToken(String token) throws Exception {
+        return Jwts.parser()
+                .setSigningKey(SECRET_KEY)
+                .parseClaimsJws(token)
+                .getBody();
+    }
+}
